@@ -1,5 +1,71 @@
 export const sample = [
   {
+    "sku": "UM-IP15-128",
+    "name": "Apple iPhone 15 · 128 GB",
+    "brand": "Apple",
+    "model": "iPhone 15",
+    "category": "Phones",
+    "price_cents": 42900,
+    "stock": 20,
+    "description": "Unlocked 128 GB smartphone. Example wholesale listing.",
+    "featured_rank": -6
+  },
+  {
+    "sku": "UM-S24-128",
+    "name": "Samsung Galaxy S24 · 128 GB",
+    "brand": "Samsung",
+    "model": "Galaxy S24",
+    "category": "Phones",
+    "price_cents": 39900,
+    "stock": 15,
+    "description": "Unlocked 128 GB smartphone. Example wholesale listing.",
+    "featured_rank": -5
+  },
+  {
+    "sku": "UM-PX8-128",
+    "name": "Google Pixel 8 · 128 GB",
+    "brand": "Google",
+    "model": "Pixel 8",
+    "category": "Phones",
+    "price_cents": 31900,
+    "stock": 12,
+    "description": "Unlocked 128 GB smartphone. Example wholesale listing.",
+    "featured_rank": -4
+  },
+  {
+    "sku": "UM-USBC-1M",
+    "name": "USB-C to USB-C Cable · 1 m",
+    "brand": "Universal",
+    "model": "USB-C devices",
+    "category": "Accessories",
+    "price_cents": 595,
+    "stock": 100,
+    "description": "One-meter charging and data cable.",
+    "featured_rank": -3
+  },
+  {
+    "sku": "UM-PD20",
+    "name": "20 W USB-C Wall Charger",
+    "brand": "Universal",
+    "model": "USB-C devices",
+    "category": "Accessories",
+    "price_cents": 995,
+    "stock": 80,
+    "description": "Compact USB-C Power Delivery wall charger.",
+    "featured_rank": -2
+  },
+  {
+    "sku": "UM-IP15-CASE",
+    "name": "Clear Case for iPhone 15",
+    "brand": "Apple",
+    "model": "iPhone 15",
+    "category": "Accessories",
+    "price_cents": 695,
+    "stock": 60,
+    "description": "Clear case with raised edges around the screen and camera.",
+    "featured_rank": -1
+  },
+  {
     "sku": "IP15-OLED",
     "name": "Soft OLED Screen for iPhone 15",
     "brand": "Apple",

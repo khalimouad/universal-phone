@@ -29,6 +29,11 @@ function el(tag, value, className) {
 function art(product) {
   const wrapper = el('div', '', 'part-art ' + product.category);
   const images = { Displays: 'display', Batteries: 'battery', Charging: 'charging', Tools: 'tools' };
+  wrapper.setAttribute('aria-hidden', 'true');
+  if (!images[product.category]) {
+    wrapper.append(el('i', product.category === 'Accessories' ? '↯' : ''));
+    return wrapper;
+  }
   const img = new Image();
   img.src = '/images/' + images[product.category] + '.webp';
   img.alt = '';
@@ -37,7 +42,6 @@ function art(product) {
     wrapper.replaceChildren(el('i', product.category === 'Batteries' ? 'ϟ' : ''));
   });
   wrapper.append(img);
-  wrapper.setAttribute('aria-hidden', 'true');
   return wrapper;
 }
 
@@ -79,13 +83,14 @@ function card(product) {
 function renderProducts() {
   const query = search.value.trim().toLowerCase();
   const matches = products.filter((p) => {
-    if (filter !== 'All' && p.brand !== filter && p.category !== filter) return false;
+    if (filter === 'Parts' && !['Displays', 'Batteries', 'Charging'].includes(p.category)) return false;
+    if (filter !== 'All' && filter !== 'Parts' && p.brand !== filter && p.category !== filter) return false;
     return query.split(/\s+/).every((word) => [p.name, p.sku, p.brand, p.model, p.category].join(' ').toLowerCase().includes(word));
   });
   const order = $('#sort').value;
   if (order !== 'featured') matches.sort((a, b) => (a.price_cents - b.price_cents) * (order === 'low' ? 1 : -1));
-  $('#catalog-heading').textContent = query ? 'Search results' : filter === 'All' ? 'Popular repair parts' : filter + ' parts';
-  const count = matches.length ? matches.length + (matches.length === 1 ? ' part' : ' parts') : 'No parts found. Try another search or category.';
+  $('#catalog-heading').textContent = query ? 'Search results' : filter === 'All' ? 'Featured products' : filter === 'Parts' ? 'Phone parts' : filter;
+  const count = matches.length ? matches.length + (matches.length === 1 ? ' product' : ' products') : 'No products found. Try another search or category.';
   $('#results').textContent = catalogStatus ? count + ' · ' + catalogStatus : count;
   $('#products').replaceChildren(...matches.map(card));
 }
