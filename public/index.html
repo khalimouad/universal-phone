@@ -9,19 +9,20 @@
 <script type="module" src="/app.js"></script>
 </head>
 <body>
-<div class="top"><div class="wrap top-inner"><span>WHOLESALE MOBILE SUPPLY</span><span>United States · USD</span></div></div>
+<div class="top"><div class="wrap top-inner"><span>Wholesale phones, accessories &amp; parts</span><span>USD / English</span></div></div>
 <header class="wrap mast">
 <a class="logo" href="/" aria-label="Universal Mobile home"><b>▰</b> UNIVERSAL<span>MOBILE</span></a>
 <form id="search" role="search"><span aria-hidden="true">⌕</span><input aria-label="Search catalog" placeholder="Search by product, model, or SKU…" type="search"><button>Search</button></form>
 <button id="saved-toggle" class="cart-button">Saved <span id="saved-count">0</span></button>
 <button id="cart-toggle" class="cart-button">Cart <span id="cart-count">0</span></button>
+<button id="menu-toggle" class="menu-toggle" aria-label="Open categories" aria-expanded="false" aria-controls="main-nav">☰</button>
 </header>
-<nav aria-label="Product categories"><div class="wrap nav-list">
+<nav id="main-nav" aria-label="Product categories"><div class="wrap nav-list">
 <button data-filter="All">☰ &nbsp; All products</button><button data-filter="Phones">Phones</button><button data-filter="Accessories">Accessories</button><button data-filter="Parts">Phone parts</button><button data-filter="Apple">Apple</button><button data-filter="Samsung">Samsung</button><button data-filter="Google">Google</button><button data-filter="Displays">Displays</button><button data-filter="Batteries">Batteries</button><button data-filter="Tools">Tools &amp; supplies</button>
 </div></nav>
 <main class="wrap">
 <section class="hero">
-<div class="hero-copy"><div class="eyebrow"><span></span> UNIVERSAL MOBILE WHOLESALE</div><h1>Phones, accessories<br>and <em>repair parts.</em></h1><p>Wholesale mobile products for retailers and repair shops.</p><button class="primary" data-filter="All">Shop the catalog <span>↗</span></button></div>
+<div class="hero-copy"><div class="eyebrow"><span></span> WHOLESALE FOR YOUR BUSINESS</div><h1>Everything mobile.<br><em>All in one place.</em></h1><p>Phones, accessories and parts for the work you do every day.</p><button class="primary" data-filter="All">Shop all products <span>→</span></button></div>
 </section>
 <section class="devices" aria-labelledby="device-heading">
 <div class="section-head"><div><h2 id="device-heading">Shop by category</h2></div><button class="text-button" data-filter="All">Browse all products →</button></div>
@@ -38,7 +39,7 @@
 <div class="catalog-controls"><label>Brand <select id="brand"><option value="">All brands</option></select></label><label>Product type <select id="category"><option value="">All types</option></select></label><label><input id="stock-only" type="checkbox"> In stock only</label><button id="clear-filters" type="button">Clear filters</button></div><p id="results" role="status"></p><div id="products" class="products"></div>
 </section>
 </main>
-<footer><div class="wrap foot"><a class="logo" href="/"><b>▰</b> UNIVERSAL<span>MOBILE</span></a><span>Wholesale phones, accessories &amp; parts</span><span>Sample storefront</span></div></footer>
+<footer><div class="wrap foot"><div class="footer-intro"><a class="logo" href="/"><b>▰</b> UNIVERSAL<span>MOBILE</span></a><p>Wholesale phones, accessories &amp; parts.</p></div><details><summary>Shop</summary><button data-filter="Phones">Phones</button><button data-filter="Accessories">Accessories</button><button data-filter="Parts">Phone parts</button></details><details><summary>Explore</summary><button data-filter="Apple">Apple</button><button data-filter="Samsung">Samsung</button><button data-filter="Google">Google</button></details><p class="footer-note">Sample storefront · Prices and availability are examples.</p></div></footer>
 <dialog id="saved"><div class="dialog-head"><h2>Saved products</h2><form method="dialog"><button aria-label="Close saved products">×</button></form></div><div id="saved-content"></div></dialog>
 <dialog id="detail"><div class="dialog-head"><h2>Product details</h2><form method="dialog"><button aria-label="Close details">×</button></form></div><div id="detail-content"></div></dialog>
 <dialog id="cart"><div class="dialog-head"><h2>Your cart</h2><form method="dialog"><button aria-label="Close cart">×</button></form></div><div id="cart-content"></div></dialog>
