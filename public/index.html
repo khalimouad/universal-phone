@@ -13,6 +13,7 @@
 <header class="wrap mast">
 <a class="logo" href="/" aria-label="Universal Mobile home"><b>▰</b> UNIVERSAL<span>MOBILE</span></a>
 <form id="search" role="search"><span aria-hidden="true">⌕</span><input aria-label="Search catalog" placeholder="Search by product, model, or SKU…" type="search"><button>Search</button></form>
+<button id="saved-toggle" class="cart-button">Saved <span id="saved-count">0</span></button>
 <button id="cart-toggle" class="cart-button">Cart <span id="cart-count">0</span></button>
 </header>
 <nav aria-label="Product categories"><div class="wrap nav-list">
@@ -31,12 +32,14 @@
 <button data-filter="Tools"><i class="tile-icon tools">✦</i><span><b>Repair tools</b><small>Tools &amp; supplies</small></span><strong>↗</strong></button>
 </div>
 </section>
+<section class="brand-strip"><div><strong>Shop by brand</strong><span>Find products for the devices you work with.</span></div><button data-filter="Apple">Apple →</button><button data-filter="Samsung">Samsung →</button><button data-filter="Google">Google →</button></section>
 <section id="catalog" aria-labelledby="catalog-heading">
 <div class="section-head"><div><h2 id="catalog-heading">Featured products</h2></div><label class="sort">Sort <select id="sort"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></label></div>
-<p id="results" role="status"></p><div id="products" class="products"></div>
+<div class="catalog-controls"><label>Brand <select id="brand"><option value="">All brands</option></select></label><label>Product type <select id="category"><option value="">All types</option></select></label><label><input id="stock-only" type="checkbox"> In stock only</label><button id="clear-filters" type="button">Clear filters</button></div><p id="results" role="status"></p><div id="products" class="products"></div>
 </section>
 </main>
 <footer><div class="wrap foot"><a class="logo" href="/"><b>▰</b> UNIVERSAL<span>MOBILE</span></a><span>Wholesale phones, accessories &amp; parts</span><span>Sample storefront</span></div></footer>
+<dialog id="saved"><div class="dialog-head"><h2>Saved products</h2><form method="dialog"><button aria-label="Close saved products">×</button></form></div><div id="saved-content"></div></dialog>
 <dialog id="detail"><div class="dialog-head"><h2>Product details</h2><form method="dialog"><button aria-label="Close details">×</button></form></div><div id="detail-content"></div></dialog>
 <dialog id="cart"><div class="dialog-head"><h2>Your cart</h2><form method="dialog"><button aria-label="Close cart">×</button></form></div><div id="cart-content"></div></dialog>
 </body>

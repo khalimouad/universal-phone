@@ -8,6 +8,11 @@ const detail = $('#detail');
 const cartDialog = $('#cart');
 let products = sample;
 let filter = 'All';
+let saved = [];
+try {
+  const stored = JSON.parse(localStorage.getItem('universal-saved'));
+  if (Array.isArray(stored)) saved = stored.filter(item => typeof item === 'string');
+} catch {}
 let catalogStatus = 'Loading catalog…';
 let cart = {};
 try {
@@ -69,6 +74,45 @@ function showDetail(product) {
   detail.showModal();
 }
 
+function saveButton(product) {
+  const button = el('button', saved.includes(product.sku) ? '♥ Saved' : '♡ Save', 'save');
+  button.setAttribute('aria-pressed', String(saved.includes(product.sku)));
+  button.setAttribute('aria-label', (saved.includes(product.sku) ? 'Remove ' : 'Save ') + product.name);
+  button.onclick = () => {
+    saved = saved.includes(product.sku) ? saved.filter(sku => sku !== product.sku) : [...saved, product.sku];
+    try { localStorage.setItem('universal-saved', JSON.stringify(saved)); } catch {}
+    renderProducts();
+    renderSaved();
+  };
+  return button;
+}
+
+function renderSaved() {
+  const items = products.filter(product => saved.includes(product.sku));
+  $('#saved-count').textContent = items.length;
+  $('#saved-content').replaceChildren(...(items.length ? items.map(product => {
+    const line = el('div', '', 'cart-line');
+    const name = el('div');
+    name.append(el('b', product.name), el('small', price(product.price_cents)));
+    line.append(name, saveButton(product), addButton(product));
+    return line;
+  }) : [el('p', 'You have no saved products yet.')]));
+}
+
+function populateFilters() {
+  for (const [selector, field] of [['#brand', 'brand'], ['#category', 'category']]) {
+    const select = $(selector);
+    const selected = select.value;
+    select.replaceChildren(select.options[0]);
+    for (const value of [...new Set(products.map(product => product[field]))].sort()) {
+      const option = el('option', value);
+      option.value = value;
+      select.append(option);
+    }
+    select.value = selected;
+  }
+}
+
 function card(product) {
   const article = el('article', '', 'product');
   const title = el('button', '', 'title');
@@ -76,13 +120,16 @@ function card(product) {
   title.onclick = () => showDetail(product);
   const row = el('div', '', 'row');
   row.append(el('b', price(product.price_cents)), addButton(product));
-  article.append(art(product), el('small', product.category + ' · ' + product.sku), title, el('small', product.stock ? 'In stock' : 'Sold out'), row);
+  article.append(saveButton(product), art(product), el('small', product.category + ' · ' + product.sku), title, el('small', product.stock ? 'In stock' : 'Sold out'), row);
   return article;
 }
 
 function renderProducts() {
   const query = search.value.trim().toLowerCase();
   const matches = products.filter((p) => {
+    if ($('#brand').value && p.brand !== $('#brand').value) return false;
+    if ($('#category').value && p.category !== $('#category').value) return false;
+    if ($('#stock-only').checked && !p.stock) return false;
     if (filter === 'Parts' && !['Displays', 'Batteries', 'Charging'].includes(p.category)) return false;
     if (filter !== 'All' && filter !== 'Parts' && p.brand !== filter && p.category !== filter) return false;
     return query.split(/\s+/).every((word) => [p.name, p.sku, p.brand, p.model, p.category].join(' ').toLowerCase().includes(word));
@@ -136,6 +183,9 @@ function renderCart() {
 
 function useFilter(next) {
   filter = next;
+  $('#brand').value = '';
+  $('#category').value = '';
+  $('#stock-only').checked = false;
   search.value = '';
   for (const button of document.querySelectorAll('nav [data-filter]')) {
     button.setAttribute('aria-pressed', String(button.dataset.filter === next));
@@ -158,10 +208,15 @@ $('#search').onsubmit = (event) => {
   $('#catalog').scrollIntoView();
 };
 $('#sort').onchange = renderProducts;
+for (const selector of ['#brand', '#category', '#stock-only']) $(selector).onchange = renderProducts;
+$('#clear-filters').onclick = () => useFilter('All');
+$('#saved-toggle').onclick = () => { renderSaved(); $('#saved').showModal(); };
 $('#cart-toggle').onclick = () => cartDialog.showModal();
 
+populateFilters();
 renderProducts();
 renderCart();
+renderSaved();
 
 try {
   const url = new URL('/rest/v1/bench_products', database.url);
@@ -177,5 +232,7 @@ try {
 } catch {
   catalogStatus = 'Showing a sample catalog while the database is unavailable';
 }
+populateFilters();
 renderProducts();
 renderCart();
+renderSaved();
