@@ -183,8 +183,7 @@ function renderCart() {
 
 function useFilter(next) {
   filter = next;
-  $('#main-nav').classList.remove('open');
-  $('#menu-toggle').setAttribute('aria-expanded', 'false');
+  if ($('#menu-drawer').open) $('#menu-drawer').close();
   $('#brand').value = '';
   $('#category').value = '';
   $('#stock-only').checked = false;
@@ -214,10 +213,27 @@ for (const selector of ['#brand', '#category', '#stock-only']) $(selector).oncha
 $('#clear-filters').onclick = () => useFilter('All');
 $('#saved-toggle').onclick = () => { renderSaved(); $('#saved').showModal(); };
 $('#cart-toggle').onclick = () => cartDialog.showModal();
-$('#menu-toggle').onclick = () => {
-  const open = $('#main-nav').classList.toggle('open');
-  $('#menu-toggle').setAttribute('aria-expanded', String(open));
-  $('#menu-toggle').setAttribute('aria-label', open ? 'Close categories' : 'Open categories');
+const drawer = $('#menu-drawer');
+const menuToggle = $('#menu-toggle');
+menuToggle.onclick = () => {
+  drawer.showModal();
+  menuToggle.setAttribute('aria-expanded', 'true');
+};
+drawer.addEventListener('close', () => {
+  menuToggle.setAttribute('aria-expanded', 'false');
+  menuToggle.focus({ preventScroll: true });
+});
+drawer.addEventListener('click', event => {
+  if (event.target === drawer) drawer.close();
+});
+$('#drawer-saved').onclick = () => {
+  drawer.close();
+  renderSaved();
+  $('#saved').showModal();
+};
+$('#drawer-cart').onclick = () => {
+  drawer.close();
+  cartDialog.showModal();
 };
 
 populateFilters();

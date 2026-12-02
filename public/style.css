@@ -65,3 +65,26 @@ footer{background:#1c2026;color:#fff;border:0;margin-top:80px}
  .brand-strip{margin-top:38px;padding:20px}.products{gap:24px 14px}.part-art{height:170px;border-radius:14px}.product h3{font-size:.92rem}.product .row{align-items:center}.product .save{font-size:.8rem}
  .foot{grid-template-columns:1fr;gap:12px}.foot details{border-bottom:1px solid #454951}.foot details summary{padding:16px 0}.footer-note{grid-column:auto}.footer-intro{margin-bottom:12px}
 }
+
+/* Mobile navigation and touch controls */
+.menu-drawer{padding:0;border:0;color:#171c25;background:linear-gradient(155deg,#fff 10%,#f7f9fd);box-shadow:-18px 0 70px #12234138}
+.menu-drawer::backdrop{background:#121c2c88;backdrop-filter:blur(4px)}
+.menu-drawer .drawer-header{display:flex;justify-content:space-between;align-items:start;padding:32px 26px 16px}
+.drawer-header h2{font-size:2rem;margin:5px 0 0}.drawer-kicker,.drawer-label{font-size:.68rem;letter-spacing:.13em;font-weight:700;color:#77849a}
+.drawer-close{border:0;background:#edf1f7;color:#27344a;width:44px;height:44px;border-radius:50%;font-size:1.75rem;line-height:1}
+.drawer-label{margin:22px 26px 10px}.drawer-links{display:grid;gap:5px;padding:0 12px}
+.drawer-links button{display:flex;align-items:center;text-align:left;gap:14px;width:100%;min-height:64px;border:0;border-radius:17px;background:transparent;color:#202936;padding:10px 14px;font-weight:700}
+.drawer-links button:hover,.drawer-links button:focus-visible{background:#eaf1fb}
+.drawer-links small{display:block;color:#788494;font-weight:400;font-size:.78rem;margin-top:3px}.drawer-links b,.drawer-actions b{margin-left:auto;color:#95a2b3;font-size:1.5rem;font-weight:400}
+.drawer-icon{display:grid;place-items:center;flex:none;width:43px;height:43px;border-radius:14px;background:linear-gradient(145deg,#fff,#e5edfa);box-shadow:0 4px 12px #5474a426,inset 0 1px #fff;color:#2865b6;font-size:1.35rem}
+.drawer-brands{display:flex;flex-wrap:wrap;gap:8px;padding:0 26px}.drawer-brands button{border:1px solid #e1e8f2;background:#fff;padding:10px 14px;border-radius:30px;color:#37445a;font-weight:600;min-height:44px}
+.drawer-actions{border-top:1px solid #e4e9f1;margin:24px 26px 0;padding:12px 0 24px}.drawer-actions button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;min-height:52px;color:#2d3e53;font-size:1.2rem}.drawer-actions span{font-size:.94rem;font-weight:600}
+.primary,.add{box-shadow:0 5px 16px #2c69c330,inset 0 1px 0 #ffffff66;transition:transform .18s,box-shadow .18s}
+.primary:hover,.add:hover{transform:translateY(-1px);box-shadow:0 8px 20px #2c69c345,inset 0 1px 0 #ffffff66}
+.tiles button,.product .part-art{box-shadow:0 5px 20px #142c4d0b,inset 0 1px 0 #fff}
+@media(max-width:630px){
+ .menu-drawer[open]{position:fixed;inset:0 0 0 auto;margin:0;width:min(88vw,390px);max-width:100%;height:100dvh;max-height:none;overflow-y:auto;border-radius:26px 0 0 26px}
+ .menu-toggle{display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:50%;background:#f1f5fa;box-shadow:0 3px 10px #233c5b12,inset 0 1px #fff}
+ .mast .cart-button{min-height:44px}.catalog-controls select,.catalog-controls button,.add{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){.primary,.add{transition:none}}

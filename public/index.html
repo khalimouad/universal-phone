@@ -15,11 +15,24 @@
 <form id="search" role="search"><span aria-hidden="true">⌕</span><input aria-label="Search catalog" placeholder="Search by product, model, or SKU…" type="search"><button>Search</button></form>
 <button id="saved-toggle" class="cart-button">Saved <span id="saved-count">0</span></button>
 <button id="cart-toggle" class="cart-button">Cart <span id="cart-count">0</span></button>
-<button id="menu-toggle" class="menu-toggle" aria-label="Open categories" aria-expanded="false" aria-controls="main-nav">☰</button>
+<button id="menu-toggle" class="menu-toggle" aria-label="Open categories" aria-expanded="false" aria-controls="menu-drawer"><span aria-hidden="true">☰</span></button>
 </header>
 <nav id="main-nav" aria-label="Product categories"><div class="wrap nav-list">
 <button data-filter="All">☰ &nbsp; All products</button><button data-filter="Phones">Phones</button><button data-filter="Accessories">Accessories</button><button data-filter="Parts">Phone parts</button><button data-filter="Apple">Apple</button><button data-filter="Samsung">Samsung</button><button data-filter="Google">Google</button><button data-filter="Displays">Displays</button><button data-filter="Batteries">Batteries</button><button data-filter="Tools">Tools &amp; supplies</button>
 </div></nav>
+<dialog id="menu-drawer" class="menu-drawer" aria-labelledby="menu-title">
+<div class="drawer-header"><div><span class="drawer-kicker">UNIVERSAL MOBILE</span><h2 id="menu-title">Explore</h2></div><form method="dialog"><button class="drawer-close" aria-label="Close menu">×</button></form></div>
+<p class="drawer-label">SHOP BY CATEGORY</p>
+<div class="drawer-links">
+<button data-filter="All"><span class="drawer-icon">◫</span><span>All products<small>Explore our full catalog</small></span><b>›</b></button>
+<button data-filter="Phones"><span class="drawer-icon">▯</span><span>Phones<small>Find your next device</small></span><b>›</b></button>
+<button data-filter="Accessories"><span class="drawer-icon">⌁</span><span>Accessories<small>Everyday essentials</small></span><b>›</b></button>
+<button data-filter="Parts"><span class="drawer-icon">◈</span><span>Phone parts<small>Displays, batteries &amp; more</small></span><b>›</b></button>
+<button data-filter="Tools"><span class="drawer-icon">✦</span><span>Tools &amp; supplies<small>Everything for your bench</small></span><b>›</b></button>
+</div>
+<p class="drawer-label">SHOP BY BRAND</p><div class="drawer-brands"><button data-filter="Apple">Apple</button><button data-filter="Samsung">Samsung</button><button data-filter="Google">Google</button></div>
+<div class="drawer-actions"><button id="drawer-saved">♡ <span>Saved products</span> <b>›</b></button><button id="drawer-cart">▢ <span>Shopping cart</span> <b>›</b></button></div>
+</dialog>
 <main class="wrap">
 <section class="hero">
 <div class="hero-copy"><div class="eyebrow"><span></span> WHOLESALE FOR YOUR BUSINESS</div><h1>Everything mobile.<br><em>All in one place.</em></h1><p>Phones, accessories and parts for the work you do every day.</p><button class="primary" data-filter="All">Shop all products <span>→</span></button></div>
