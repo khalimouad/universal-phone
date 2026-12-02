@@ -80,6 +80,31 @@ function productLink(product, label) {
   return link;
 }
 
+const volumeTiers = [
+  { minimum: 10, percent: 10 },
+  { minimum: 5, percent: 5 },
+  { minimum: 1, percent: 0 }
+];
+
+function unitPrice(product, quantity) {
+  const tier = volumeTiers.find(item => quantity >= item.minimum) || volumeTiers[2];
+  return Math.round(product.price_cents * (100 - tier.percent) / 100);
+}
+
+function quantityPricing(product) {
+  const table = el('table', '', 'quantity-pricing');
+  table.createCaption().textContent = 'Demo volume pricing';
+  const header = table.createTHead().insertRow();
+  header.append(el('th', 'Units per SKU'), el('th', 'Price per unit'));
+  const body = table.createTBody();
+  for (const tier of [...volumeTiers].reverse()) {
+    if (tier.minimum > Math.max(1, product.stock)) continue;
+    const row = body.insertRow();
+    row.append(el('td', tier.minimum + '+'), el('td', price(unitPrice(product, tier.minimum))));
+  }
+  return table;
+}
+
 function productDetails(product) {
   const panel = el('div', '', 'product-layout');
   const info = el('div', '', 'product-info');
@@ -94,7 +119,7 @@ function productDetails(product) {
   controls.append(quantity, addButton(product, () => Math.max(1, Math.floor(Number(quantity.value) || 1))), saveButton(product));
   info.append(el('small', product.category + ' · ' + product.sku), el('h2', product.name),
     el('p', price(product.price_cents), 'detail-price'), el('p', product.description),
-    el('p', 'Compatibility: ' + product.model), el('p', product.stock ? product.stock + ' in stock' : 'Sold out'), controls);
+    el('p', 'Compatibility: ' + product.model), el('p', product.stock ? product.stock + ' in stock' : 'Sold out'), quantityPricing(product), controls);
   panel.append(art(product), info);
   return panel;
 }
@@ -242,14 +267,17 @@ function changeQuantity(product, delta) {
 function renderCart() {
   let count = 0;
   let total = 0;
+  let savings = 0;
   const lines = products.flatMap((product) => {
     const quantity = Math.min(product.stock, cart[product.sku] ?? 0);
     if (!quantity) return [];
     count += quantity;
-    total += quantity * product.price_cents;
+    const each = unitPrice(product, quantity);
+    total += quantity * each;
+    savings += quantity * (product.price_cents - each);
     const line = el('div', '', 'cart-line');
     const name = el('div');
-    name.append(productLink(product, product.name), el('small', price(product.price_cents) + ' each'), el('b', price(quantity * product.price_cents)));
+    name.append(productLink(product, product.name), el('small', price(each) + ' each'), el('b', price(quantity * each)));
     const remove = el('button', 'Remove', 'quick-view');
     remove.setAttribute('aria-label', 'Remove ' + product.name + ' from cart');
     remove.onclick = () => { changeQuantity(product, -quantity); (route === 'cart' ? $('#shopping-page h1') : $('#cart button')).focus(); };
@@ -273,7 +301,7 @@ function renderCart() {
   $('#cart-count').textContent = count;
   const cartContent = route === 'cart' ? $('#shopping-page .shopping-content') : $('#cart-content');
   if (!cartContent) return;
-  cartContent.replaceChildren(...lines, el('p', count ? 'Subtotal ' + price(total) : 'Your cart is empty.'), ...(count ? [el('p', 'Sample prices. No payment will be collected.')] : []));
+  cartContent.replaceChildren(...lines, ...(savings ? [el('p', 'Volume savings ' + price(savings), 'volume-savings')] : []), el('p', count ? 'Subtotal ' + price(total) : 'Your cart is empty.'), ...(count ? [el('p', 'Sample prices. No payment will be collected.')] : []));
   if (route === 'cart' && demoReceipt) cartContent.prepend(el('p', demoReceipt, 'demo-receipt'));
   if (route === 'cart' && count) {
     const checkout = el('button', 'Place demo order', 'primary');
@@ -399,6 +427,40 @@ $('#clear-filters').onclick = () => {
   renderProducts();
 };
 $('#saved-toggle').onclick = () => { renderSaved(); $('#saved').showModal(); };
+$('#bulk-open').onclick = () => {
+  $('#bulk-message').textContent = '';
+  $('#bulk-order').showModal();
+};
+$('#bulk-form').onsubmit = event => {
+  event.preventDefault();
+  const requested = new Map();
+  const errors = [];
+  const rows = $('#bulk-lines').value.trim().split(/\r?\n/);
+  rows.forEach((row, index) => {
+    if (!row.trim()) return;
+    const match = row.trim().match(/^(\S+?)(?:\s*,\s*|\s+)([1-9]\d*)$/);
+    const product = match && products.find(item => item.sku.toUpperCase() === match[1].toUpperCase());
+    if (!product) {
+      errors.push('Line ' + (index + 1) + ': enter a catalog SKU and a positive whole quantity.');
+      return;
+    }
+    requested.set(product, (requested.get(product) || 0) + Number(match[2]));
+  });
+  for (const [product, qty] of requested) {
+    const available = Math.max(0, product.stock - (cart[product.sku] || 0));
+    if (qty > available) errors.push(product.sku + ': you can add ' + available + ' more.');
+  }
+  if (errors.length || !requested.size) {
+    $('#bulk-message').textContent = errors.join(' ') || 'Enter at least one SKU.';
+    return;
+  }
+  for (const [product, qty] of requested) cart[product.sku] = (cart[product.sku] || 0) + qty;
+  try { localStorage.setItem('bench-cart', JSON.stringify(cart)); } catch {}
+  renderCart();
+  $('#bulk-form').reset();
+  $('#bulk-order').close();
+  cartDialog.showModal();
+};
 $('#cart-toggle').onclick = () => cartDialog.showModal();
 $('#locale-toggle').onclick = () => $('#locale-dialog').showModal();
 $('.footer-locale').onclick = () => $('#locale-dialog').showModal();
