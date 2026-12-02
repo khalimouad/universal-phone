@@ -213,6 +213,8 @@ for (const selector of ['#brand', '#category', '#stock-only']) $(selector).oncha
 $('#clear-filters').onclick = () => useFilter('All');
 $('#saved-toggle').onclick = () => { renderSaved(); $('#saved').showModal(); };
 $('#cart-toggle').onclick = () => cartDialog.showModal();
+$('#locale-toggle').onclick = () => $('#locale-dialog').showModal();
+$('.footer-locale').onclick = () => $('#locale-dialog').showModal();
 const drawer = $('#menu-drawer');
 const menuToggle = $('#menu-toggle');
 menuToggle.onclick = () => {
