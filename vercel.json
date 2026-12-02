@@ -1,5 +1,35 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/shop",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/brands/:name",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/categories/:name",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tags/:name",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/products/:sku",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/cart",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/wishlist",
+      "destination": "/index.html"
+    }
+  ]
 }

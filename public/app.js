@@ -3,11 +3,17 @@ import { sample, database } from './catalog.js';
 const $ = (selector) => document.querySelector(selector);
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const price = (cents) => money.format(cents / 100);
+const [, route, segment] = location.pathname.split('/');
+const brands = ['Apple', 'Samsung', 'Google'];
+const categories = ['Phones', 'Accessories', 'Parts', 'Displays', 'Batteries', 'Charging', 'Tools'];
+const tags = { 'in-stock': 'In stock', 'under-25': 'Under $25' };
+const collectionValue = [...brands, ...categories].find(name => name.toLowerCase() === segment);
 const search = $('#search input');
 const detail = $('#detail');
 const cartDialog = $('#cart');
 let products = sample;
-let filter = 'All';
+let filter = collectionValue || 'All';
+let demoReceipt = '';
 let saved = [];
 try {
   const stored = JSON.parse(localStorage.getItem('universal-saved'));
@@ -59,8 +65,10 @@ function addButton(product, amount = () => 1) {
       button.textContent = 'Stock limit';
       return;
     }
-    changeQuantity(product, amount());
-    button.textContent = 'Added ✓';
+    const requested = amount();
+    const remaining = product.stock - (cart[product.sku] ?? 0);
+    changeQuantity(product, requested);
+    button.textContent = requested > remaining ? 'Added ' + remaining + ' (stock limit)' : 'Added ✓';
     setTimeout(() => { button.textContent = '+ Add'; }, 850);
   };
   return button;
@@ -68,7 +76,7 @@ function addButton(product, amount = () => 1) {
 
 function productLink(product, label) {
   const link = el('a', label, 'product-link');
-  link.href = '/?product=' + encodeURIComponent(product.sku);
+  link.href = '/products/' + encodeURIComponent(product.sku);
   return link;
 }
 
@@ -97,14 +105,14 @@ function showDetail(product) {
 }
 
 function renderProductPage() {
-  const sku = new URLSearchParams(location.search).get('product');
+  const sku = (route === 'products' ? segment : new URLSearchParams(location.search).get('product'));
   if (!sku) return;
   document.querySelectorAll('main > section').forEach(section => { section.hidden = true; });
   const page = $('#product-page');
   page.hidden = false;
   const back = el('a', '← Back to catalog', 'product-link');
-  back.href = '/#catalog';
-  const product = products.find(item => item.sku === sku);
+  back.href = '/shop';
+  const product = products.find(item => encodeURIComponent(item.sku) === sku || item.sku === sku);
   page.replaceChildren(back, product ? productDetails(product) : el('h2', 'Product unavailable'));
   if (product) document.title = product.name + ' | Universal Mobile';
 }
@@ -128,7 +136,8 @@ function saveButton(product) {
 function renderSaved() {
   const items = products.filter(product => saved.includes(product.sku));
   $('#saved-count').textContent = items.length;
-  $('#saved-content').replaceChildren(...(items.length ? items.map(product => {
+  const wishlistContent = $('#wishlist-content') || $('#saved-content');
+  wishlistContent.replaceChildren(...(items.length ? items.map(product => {
     const line = el('div', '', 'cart-line');
     const name = el('div');
     name.append(productLink(product, product.name), el('small', price(product.price_cents)));
@@ -166,6 +175,8 @@ function card(product) {
 function renderProducts() {
   const query = search.value.trim().toLowerCase();
   const matches = products.filter((p) => {
+    if (route === 'tags' && segment === 'in-stock' && !p.stock) return false;
+    if (route === 'tags' && segment === 'under-25' && p.price_cents >= 2500) return false;
     if ($('#brand').value && p.brand !== $('#brand').value) return false;
     if ($('#category').value && p.category !== $('#category').value) return false;
     if ($('#stock-only').checked && !p.stock) return false;
@@ -202,7 +213,7 @@ function renderCart() {
     name.append(productLink(product, product.name), el('small', price(product.price_cents) + ' each'), el('b', price(quantity * product.price_cents)));
     const remove = el('button', 'Remove', 'quick-view');
     remove.setAttribute('aria-label', 'Remove ' + product.name + ' from cart');
-    remove.onclick = () => { changeQuantity(product, -quantity); $('#cart button').focus(); };
+    remove.onclick = () => { changeQuantity(product, -quantity); (route === 'cart' ? $('#shopping-page h1') : $('#cart button')).focus(); };
     name.append(remove);
     const stepper = el('div');
     for (const delta of [-1, 1]) {
@@ -212,8 +223,8 @@ function renderCart() {
       button.disabled = delta === 1 && quantity >= product.stock;
       button.onclick = () => {
         changeQuantity(product, delta);
-        const replacement = [...$('#cart-content').querySelectorAll('button')].find((item) => item.getAttribute('aria-label') === button.getAttribute('aria-label') && !item.disabled);
-        (replacement ?? $('#cart button')).focus();
+        const replacement = [...(route === 'cart' ? $('#shopping-page') : cartDialog).querySelectorAll('button')].find((item) => item.getAttribute('aria-label') === button.getAttribute('aria-label') && !item.disabled);
+        (replacement ?? (route === 'cart' ? $('#shopping-page h1') : $('#cart button'))).focus();
       };
       stepper.append(button);
     }
@@ -221,14 +232,30 @@ function renderCart() {
     return [line];
   });
   $('#cart-count').textContent = count;
-  $('#cart-content').replaceChildren(...lines, el('p', count ? 'Subtotal ' + price(total) : 'Your cart is empty.'), ...(count ? [el('p', 'This is a sample catalog. Checkout is unavailable.')] : []));
+  const cartContent = route === 'cart' ? $('#shopping-page .shopping-content') : $('#cart-content');
+  if (!cartContent) return;
+  cartContent.replaceChildren(...lines, el('p', count ? 'Subtotal ' + price(total) : 'Your cart is empty.'), ...(count ? [el('p', 'Sample prices. No payment will be collected.')] : []));
+  if (route === 'cart' && demoReceipt) cartContent.prepend(el('p', demoReceipt, 'demo-receipt'));
+  if (route === 'cart' && count) {
+    const checkout = el('button', 'Place demo order', 'primary');
+    checkout.onclick = () => {
+      demoReceipt = 'Demo order placed for ' + count + ' items · ' + price(total);
+      for (const product of products) delete cart[product.sku];
+      try { localStorage.setItem('bench-cart', JSON.stringify(cart)); } catch {}
+      renderCart();
+      cartContent.querySelector('.demo-receipt').focus();
+    };
+    cartContent.append(checkout);
+  }
+  const receipt = cartContent.querySelector('.demo-receipt');
+  if (receipt) { receipt.tabIndex = -1; receipt.setAttribute('role', 'status'); }
 }
 
 function useFilter(next) {
-  if (!$('#product-page').hidden) {
-    location.href = '/?category=' + encodeURIComponent(next) + '#catalog';
-    return;
-  }
+  location.href = next === 'All' ? '/shop' : (brands.includes(next) ? '/brands/' : '/categories/') + next.toLowerCase();
+}
+
+function applyLegacyFilter(next) {
   filter = next;
   if ($('#menu-drawer').open) $('#menu-drawer').close();
   $('#brand').value = '';
@@ -250,7 +277,7 @@ for (const button of document.querySelectorAll('[data-filter]')) {
 }
 $('#search').onsubmit = (event) => {
   event.preventDefault();
-  if (!$('#product-page').hidden) {
+  if (route || !$('#product-page').hidden) {
     location.href = '/?q=' + encodeURIComponent(search.value) + '#catalog';
     return;
   }
@@ -281,14 +308,37 @@ drawer.addEventListener('click', event => {
 });
 $('#drawer-saved').onclick = () => {
   drawer.close();
+  if (route === 'wishlist') { $('#shopping-page h1').focus(); return; }
   renderSaved();
   $('#saved').showModal();
 };
 $('#drawer-cart').onclick = () => {
   drawer.close();
+  if (route === 'cart') { $('#shopping-page h1').focus(); return; }
   cartDialog.showModal();
 };
 
+if (['shop', 'brands', 'categories', 'tags'].includes(route)) {
+  document.querySelectorAll('main > .hero, main > .devices, main > .brand-strip').forEach(section => { section.hidden = true; });
+  const heading = collectionValue === 'Parts' ? 'Phone parts' : collectionValue || tags[segment] || 'Shop all products';
+  $('#collection').hidden = false;
+  $('#collection').append(el('h1', heading));
+  document.title = heading + ' | Universal Mobile';
+}
+if (['cart', 'wishlist'].includes(route)) {
+  document.querySelectorAll('main > section, .collection-shortcuts').forEach(section => { section.hidden = true; });
+  const page = $('#shopping-page');
+  page.hidden = false;
+  const heading = el('h1', route === 'cart' ? 'Shopping cart' : 'Wishlist');
+  heading.tabIndex = -1;
+  const content = el('div', '', 'shopping-content');
+  if (route === 'wishlist') content.id = 'wishlist-content';
+  const link = el('a', '← Continue shopping', 'product-link');
+  link.href = '/shop';
+  page.append(heading, content, link);
+}
+if (route === 'cart') $('#cart-toggle').onclick = () => $('#shopping-page h1').focus();
+if (route === 'wishlist') $('#saved-toggle').onclick = () => $('#shopping-page h1').focus();
 populateFilters();
 renderProducts();
 renderCart();
@@ -316,5 +366,5 @@ renderSaved();
 renderSaved();
 renderProductPage();
 const initialParams = new URLSearchParams(location.search);
-if (initialParams.has('category')) useFilter(initialParams.get('category'));
+if (initialParams.has('category')) applyLegacyFilter(initialParams.get('category'));
 if (initialParams.has('q')) { search.value = initialParams.get('q'); renderProducts(); }
