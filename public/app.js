@@ -56,8 +56,8 @@ function art(product) {
   return wrapper;
 }
 
-function addButton(product, amount = () => 1) {
-  const button = el('button', product.stock ? '+ Add' : 'Sold out', 'add');
+function addButton(product, amount = () => 1, label = '+ Add') {
+  const button = el('button', product.stock ? label : 'Sold out', 'add');
   button.setAttribute('aria-label', 'Add ' + product.name + ' to cart');
   button.disabled = !product.stock;
   button.onclick = () => {
@@ -69,7 +69,7 @@ function addButton(product, amount = () => 1) {
     const remaining = product.stock - (cart[product.sku] ?? 0);
     changeQuantity(product, requested);
     button.textContent = requested > remaining ? 'Added ' + remaining + ' (stock limit)' : 'Added ✓';
-    setTimeout(() => { button.textContent = '+ Add'; }, 850);
+    setTimeout(() => { button.textContent = label; }, 850);
   };
   return button;
 }
@@ -91,36 +91,62 @@ function unitPrice(product, quantity) {
   return Math.round(product.price_cents * (100 - tier.percent) / 100);
 }
 
-function quantityPricing(product) {
-  const table = el('table', '', 'quantity-pricing');
-  table.createCaption().textContent = 'Demo volume pricing';
-  const header = table.createTHead().insertRow();
-  header.append(el('th', 'Units per SKU'), el('th', 'Price per unit'));
-  const body = table.createTBody();
-  for (const tier of [...volumeTiers].reverse()) {
-    if (tier.minimum > Math.max(1, product.stock)) continue;
-    const row = body.insertRow();
-    row.append(el('td', tier.minimum + '+'), el('td', price(unitPrice(product, tier.minimum))));
-  }
-  return table;
-}
-
 function productDetails(product) {
   const panel = el('div', '', 'product-layout');
   const info = el('div', '', 'product-info');
+  const meta = el('div', '', 'item-meta');
+  meta.append(el('small', product.category + ' / ' + product.sku),
+    el('span', product.stock ? product.stock + ' in stock' : 'Sold out', product.stock ? 'stock-pill available' : 'stock-pill'));
+  const priceLine = el('div', '', 'unit-price');
+  const displayedPrice = el('strong');
+  priceLine.append(displayedPrice, el('span', 'per unit'));
+  const purchase = el('section', '', 'purchase-panel');
+  const tiers = el('div', '', 'tier-options');
   const quantity = el('input');
   quantity.type = 'number';
   quantity.min = '1';
-  quantity.max = String(product.stock);
   quantity.value = '1';
-  quantity.disabled = !product.stock;
-  quantity.setAttribute('aria-label', 'Quantity');
-  const controls = el('div', '', 'purchase-controls');
-  controls.append(quantity, addButton(product, () => Math.max(1, Math.floor(Number(quantity.value) || 1))), saveButton(product));
-  info.append(el('small', product.category + ' · ' + product.sku), el('h2', product.name),
-    el('p', price(product.price_cents), 'detail-price'), el('p', product.description),
-    el('p', 'Compatibility: ' + product.model), el('p', product.stock ? product.stock + ' in stock' : 'Sold out'), quantityPricing(product), controls);
+  quantity.setAttribute('aria-label', 'Quantity to add');
+  const add = addButton(product, () => quantity.valueAsNumber, 'Add to cart');
+  const quantityLabel = el('label', 'Quantity');
+  quantityLabel.append(quantity);
+  const controls = el('div', '', 'item-actions');
+  controls.append(quantityLabel, add, saveButton(product));
+
+  function refresh() {
+    const inCart = Math.min(product.stock, cart[product.sku] || 0);
+    quantity.max = String(product.stock - inCart);
+    quantity.disabled = inCart >= product.stock;
+    add.disabled = quantity.disabled || !quantity.value || !quantity.validity.valid;
+    const combined = Math.min(product.stock, inCart + (quantity.valueAsNumber || 0));
+    const active = volumeTiers.find(tier => combined >= tier.minimum);
+    displayedPrice.textContent = price(unitPrice(product, combined));
+    for (const button of tiers.children) {
+      const minimum = Number(button.dataset.minimum);
+      button.classList.toggle('current-tier', active?.minimum === minimum);
+      button.disabled = quantity.disabled;
+    }
+  }
+  for (const tier of [...volumeTiers].reverse()) {
+    if (tier.minimum > product.stock) continue;
+    const option = el('button');
+    option.dataset.minimum = tier.minimum;
+    option.append(el('small', tier.minimum + '+ units'), el('strong', price(unitPrice(product, tier.minimum))));
+    option.onclick = () => {
+      quantity.value = String(Math.max(1, tier.minimum - (cart[product.sku] || 0)));
+      refresh();
+    };
+    tiers.append(option);
+  }
+  quantity.oninput = refresh;
+  add.addEventListener('click', refresh);
+  add.addEventListener('focus', refresh);
+  quantity.addEventListener('focus', refresh);
+  purchase.append(el('h3', 'Demo volume pricing'), tiers, controls);
+  info.append(meta, el('h2', product.name), priceLine, el('p', product.description, 'item-description'),
+    el('small', 'Compatible with ' + product.model, 'compatibility'), purchase);
   panel.append(art(product), info);
+  refresh();
   return panel;
 }
 
@@ -299,6 +325,7 @@ function renderCart() {
     return [line];
   });
   $('#cart-count').textContent = count;
+  for (const input of document.querySelectorAll('.item-actions input')) input.oninput();
   const cartContent = route === 'cart' ? $('#shopping-page .shopping-content') : $('#cart-content');
   if (!cartContent) return;
   cartContent.replaceChildren(...lines, ...(savings ? [el('p', 'Volume savings ' + price(savings), 'volume-savings')] : []), el('p', count ? 'Subtotal ' + price(total) : 'Your cart is empty.'), ...(count ? [el('p', 'Sample prices. No payment will be collected.')] : []));
