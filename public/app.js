@@ -50,7 +50,7 @@ function art(product) {
   return wrapper;
 }
 
-function addButton(product) {
+function addButton(product, amount = () => 1) {
   const button = el('button', product.stock ? '+ Add' : 'Sold out', 'add');
   button.setAttribute('aria-label', 'Add ' + product.name + ' to cart');
   button.disabled = !product.stock;
@@ -59,19 +59,54 @@ function addButton(product) {
       button.textContent = 'Stock limit';
       return;
     }
-    changeQuantity(product, 1);
+    changeQuantity(product, amount());
     button.textContent = 'Added ✓';
     setTimeout(() => { button.textContent = '+ Add'; }, 850);
   };
   return button;
 }
 
+function productLink(product, label) {
+  const link = el('a', label, 'product-link');
+  link.href = '/?product=' + encodeURIComponent(product.sku);
+  return link;
+}
+
+function productDetails(product) {
+  const panel = el('div', '', 'product-layout');
+  const info = el('div', '', 'product-info');
+  const quantity = el('input');
+  quantity.type = 'number';
+  quantity.min = '1';
+  quantity.max = String(product.stock);
+  quantity.value = '1';
+  quantity.disabled = !product.stock;
+  quantity.setAttribute('aria-label', 'Quantity');
+  const controls = el('div', '', 'purchase-controls');
+  controls.append(quantity, addButton(product, () => Math.max(1, Math.floor(Number(quantity.value) || 1))), saveButton(product));
+  info.append(el('small', product.category + ' · ' + product.sku), el('h2', product.name),
+    el('p', price(product.price_cents), 'detail-price'), el('p', product.description),
+    el('p', 'Compatibility: ' + product.model), el('p', product.stock ? product.stock + ' in stock' : 'Sold out'), controls);
+  panel.append(art(product), info);
+  return panel;
+}
+
 function showDetail(product) {
-  const meta = el('p', product.model + ' · ' + product.sku);
-  const stock = el('p', product.stock ? product.stock + ' in stock' : 'Sold out');
-  const title = el('h3', product.name);
-  $('#detail-content').replaceChildren(art(product), title, meta, el('p', product.description), stock, el('p', price(product.price_cents)), addButton(product));
+  $('#detail-content').replaceChildren(productDetails(product), productLink(product, 'Open product page →'));
   detail.showModal();
+}
+
+function renderProductPage() {
+  const sku = new URLSearchParams(location.search).get('product');
+  if (!sku) return;
+  document.querySelectorAll('main > section').forEach(section => { section.hidden = true; });
+  const page = $('#product-page');
+  page.hidden = false;
+  const back = el('a', '← Back to catalog', 'product-link');
+  back.href = '/#catalog';
+  const product = products.find(item => item.sku === sku);
+  page.replaceChildren(back, product ? productDetails(product) : el('h2', 'Product unavailable'));
+  if (product) document.title = product.name + ' | Universal Mobile';
 }
 
 function saveButton(product) {
@@ -81,7 +116,10 @@ function saveButton(product) {
   button.onclick = () => {
     saved = saved.includes(product.sku) ? saved.filter(sku => sku !== product.sku) : [...saved, product.sku];
     try { localStorage.setItem('universal-saved', JSON.stringify(saved)); } catch {}
-    renderProducts();
+    button.textContent = saved.includes(product.sku) ? '♥ Saved' : '♡ Save';
+    button.setAttribute('aria-pressed', String(saved.includes(product.sku)));
+    button.setAttribute('aria-label', (saved.includes(product.sku) ? 'Remove ' : 'Save ') + product.name);
+    if (!detail.open && !button.closest('#product-page')) renderProducts();
     renderSaved();
   };
   return button;
@@ -93,8 +131,8 @@ function renderSaved() {
   $('#saved-content').replaceChildren(...(items.length ? items.map(product => {
     const line = el('div', '', 'cart-line');
     const name = el('div');
-    name.append(el('b', product.name), el('small', price(product.price_cents)));
-    line.append(name, saveButton(product), addButton(product));
+    name.append(productLink(product, product.name), el('small', price(product.price_cents)));
+    line.append(art(product), name, saveButton(product), addButton(product));
     return line;
   }) : [el('p', 'You have no saved products yet.')]));
 }
@@ -115,12 +153,13 @@ function populateFilters() {
 
 function card(product) {
   const article = el('article', '', 'product');
-  const title = el('button', '', 'title');
-  title.append(el('h3', product.name));
-  title.onclick = () => showDetail(product);
+  const title = el('h3');
+  title.append(productLink(product, product.name));
+  const preview = el('button', 'Quick view', 'quick-view');
+  preview.onclick = () => showDetail(product);
   const row = el('div', '', 'row');
   row.append(el('b', price(product.price_cents)), addButton(product));
-  article.append(saveButton(product), art(product), el('small', product.category + ' · ' + product.sku), title, el('small', product.stock ? 'In stock' : 'Sold out'), row);
+  article.append(saveButton(product), art(product), el('small', product.category + ' · ' + product.sku), title, preview, el('small', product.stock ? 'In stock' : 'Sold out'), row);
   return article;
 }
 
@@ -160,7 +199,11 @@ function renderCart() {
     total += quantity * product.price_cents;
     const line = el('div', '', 'cart-line');
     const name = el('div');
-    name.append(el('b', product.name), el('small', price(product.price_cents) + ' each'));
+    name.append(productLink(product, product.name), el('small', price(product.price_cents) + ' each'), el('b', price(quantity * product.price_cents)));
+    const remove = el('button', 'Remove', 'quick-view');
+    remove.setAttribute('aria-label', 'Remove ' + product.name + ' from cart');
+    remove.onclick = () => { changeQuantity(product, -quantity); $('#cart button').focus(); };
+    name.append(remove);
     const stepper = el('div');
     for (const delta of [-1, 1]) {
       if (delta === 1) stepper.append(el('span', String(quantity)));
@@ -174,7 +217,7 @@ function renderCart() {
       };
       stepper.append(button);
     }
-    line.append(name, stepper);
+    line.append(art(product), name, stepper);
     return [line];
   });
   $('#cart-count').textContent = count;
@@ -182,6 +225,10 @@ function renderCart() {
 }
 
 function useFilter(next) {
+  if (!$('#product-page').hidden) {
+    location.href = '/?category=' + encodeURIComponent(next) + '#catalog';
+    return;
+  }
   filter = next;
   if ($('#menu-drawer').open) $('#menu-drawer').close();
   $('#brand').value = '';
@@ -203,6 +250,10 @@ for (const button of document.querySelectorAll('[data-filter]')) {
 }
 $('#search').onsubmit = (event) => {
   event.preventDefault();
+  if (!$('#product-page').hidden) {
+    location.href = '/?q=' + encodeURIComponent(search.value) + '#catalog';
+    return;
+  }
   filter = 'All';
   for (const button of document.querySelectorAll('nav [data-filter]')) button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
   renderProducts();
@@ -261,3 +312,9 @@ populateFilters();
 renderProducts();
 renderCart();
 renderSaved();
+
+renderSaved();
+renderProductPage();
+const initialParams = new URLSearchParams(location.search);
+if (initialParams.has('category')) useFilter(initialParams.get('category'));
+if (initialParams.has('q')) { search.value = initialParams.get('q'); renderProducts(); }
