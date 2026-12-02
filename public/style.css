@@ -168,3 +168,27 @@ footer{background:#1c2026;color:#fff;border:0;margin-top:80px}
 #price-error{color:#a32525;font-size:.85rem}
 #filter-done:disabled{opacity:.55;cursor:default}
 @media(max-width:600px){.browse-toolbar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}.browse-toolbar #results{grid-column:1/-1;grid-row:2}.browse-toolbar .sort{justify-content:end}.browse-toolbar .sort select{width:min(100%,10rem);min-width:0}.browse-toolbar .sort{font-size:0}.browse-toolbar .sort select{font-size:.85rem}}
+
+#search{position:relative;overflow:visible}
+#search-preview{position:absolute;top:calc(100% + 8px);inset-inline:0;padding:16px;background:white;border:1px solid #dce1e6;border-radius:18px;box-shadow:0 16px 40px #18213120;max-height:52dvh;overflow:auto;z-index:4}
+.search-top{display:flex;align-items:center;justify-content:space-between;color:#21252a;margin-bottom:8px}
+#search #search-dismiss{background:#f1f2f3;color:#24272a;padding:0;width:40px;height:40px;font-size:1.4rem}
+#suggestions{display:flex;gap:8px;flex-wrap:wrap}
+#suggestions button{background:#f1f3f4;color:#25292d;margin:0;padding:9px 13px;font-weight:550;min-height:42px}
+#suggestions a{width:100%;padding:9px 2px;border-bottom:1px solid #eef0f2;font-size:.95rem}
+#suggestions small{display:block;color:#626a73;margin-top:4px;font-weight:400}
+.browse-toolbar{border:0;border-block:1px solid #e6e8ea;border-radius:0;background:white;padding:12px 0}
+#sort-toggle,.browse-toolbar #filter-toggle{border:1px solid #d9dce0;background:white;color:#23282c}
+.sort-options{border:0;margin:0 0 16px;padding:0;display:grid;gap:6px}
+.sort-options legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.sort-options label{display:flex;align-items:center;gap:12px;min-height:48px;border-radius:12px;padding:8px 12px;background:#f6f7f8;border:1px solid transparent;cursor:pointer}
+.sort-options label:has(:checked){border-color:#65778a;background:#f1f4f7}
+.sort-options input,.stock-filter input{accent-color:#233c54}
+#sort-apply{width:100%}.brand-strip,.tiles button,.product .part-art{box-shadow:0 3px 12px #19283909}
+.collection-shortcuts a,.active-filters button{background:#f1f3f4;color:#293746}
+@media(max-width:630px){
+ dialog.browse-sheet[open]{inset:auto 0 0;margin:0 auto;width:100%;max-width:100%;max-height:83dvh;border:0;border-radius:24px 24px 0 0;padding:16px 20px max(20px,env(safe-area-inset-bottom));overflow:auto}
+ dialog.browse-sheet:before{content:'';display:block;margin:0 auto 15px;width:38px;height:4px;background:#d6d9dd;border-radius:5px}
+ #filters.browse-sheet{width:100%;border-radius:24px 24px 0 0}
+ #sort-toggle{justify-self:end}
+}

@@ -172,6 +172,7 @@ function card(product) {
   return article;
 }
 
+let sortOrder = 'featured';
 const filterFields = ['#brand', '#category', '#price-min', '#price-max', '#stock-only'];
 const productNames = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 
@@ -199,9 +200,9 @@ function renderProducts() {
     if (p.price_cents < low || p.price_cents > high) return false;
     if (filter === 'Parts' && !['Displays', 'Batteries', 'Charging'].includes(p.category)) return false;
     if (filter !== 'All' && filter !== 'Parts' && p.brand !== filter && p.category !== filter) return false;
-    return query.split(/\s+/).every((word) => [p.name, p.sku, p.brand, p.model, p.category].join(' ').toLowerCase().includes(word));
+    return matchesQuery(p, query);
   });
-  const order = $('#sort').value;
+  const order = sortOrder;
   if (order === 'low' || order === 'high') matches.sort((a, b) => (a.price_cents - b.price_cents) * (order === 'low' ? 1 : -1));
   if (order === 'az' || order === 'za') matches.sort((a, b) => productNames.compare(a.name, b.name) * (order === 'az' ? 1 : -1));
   const chips = [
@@ -313,21 +314,86 @@ function applyLegacyFilter(next) {
 for (const button of document.querySelectorAll('[data-filter]')) {
   button.onclick = () => useFilter(button.dataset.filter);
 }
-$('#search').onsubmit = (event) => {
-  event.preventDefault();
-  if (route || !$('#product-page').hidden) {
-    location.href = '/?q=' + encodeURIComponent(search.value) + '#catalog';
-    return;
+const preview = $('#search-preview');
+const suggestions = $('#suggestions');
+function searchCatalog(query) {
+  location.href = '/shop?q=' + encodeURIComponent(query.trim()) + '#catalog';
+}
+function matchesQuery(product, query) {
+  const normalize = value => value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const text = normalize([product.name, product.sku, product.model, product.brand, product.category].join(' '));
+  return normalize(query).split(/\s+/).every(word => text.includes(word));
+}
+function updateSuggestions() {
+  const query = search.value.trim();
+  preview.hidden = false;
+  suggestions.replaceChildren();
+  $('#search-label').textContent = query ? 'Matching products' : 'Suggested searches';
+  if (query) {
+    const matches = products.filter(product => matchesQuery(product, query));
+    for (const product of matches.slice(0, 5)) {
+      const link = productLink(product, product.name);
+      link.append(el('small', product.sku + ' · ' + price(product.price_cents)));
+      suggestions.append(link);
+    }
+    if (!matches.length) suggestions.append(el('p', 'No matches. Try a model, part name, or SKU.'));
+  } else {
+    for (const term of ['iPhone 15 screen', 'Galaxy battery', 'USB-C', 'Pixel 8', 'Screwdriver']) {
+      if (!products.some(product => matchesQuery(product, term))) continue;
+      const button = el('button', term);
+      button.type = 'button';
+      button.onclick = () => searchCatalog(term);
+      suggestions.append(button);
+    }
   }
-  filter = 'All';
-  for (const button of document.querySelectorAll('nav [data-filter]')) button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
-  renderProducts();
-  $('#catalog').scrollIntoView();
+}
+search.addEventListener('focus', updateSuggestions);
+search.addEventListener('click', updateSuggestions);
+search.addEventListener('input', updateSuggestions);
+$('#search').onsubmit = event => { event.preventDefault(); searchCatalog(search.value); };
+function dismissSuggestions() {
+  search.focus();
+  preview.hidden = true;
+}
+$('#search-dismiss').onclick = dismissSuggestions;
+$('#search').addEventListener('keydown', event => {
+  if (event.key === 'Escape') dismissSuggestions();
+});
+$('#search').addEventListener('focusout', event => {
+  if (!$('#search').contains(event.relatedTarget)) preview.hidden = true;
+});
+document.addEventListener('pointerdown', event => {
+  if (!$('#search').contains(event.target)) preview.hidden = true;
+});
+
+$('#sort-toggle').onclick = () => {
+  document.querySelector('input[name="order"][value="' + sortOrder + '"]').checked = true;
+  $('#sort-sheet').showModal();
 };
-$('#sort').onchange = renderProducts;
+$('#sort-apply').onclick = () => {
+  const choice = document.querySelector('input[name="order"]:checked');
+  sortOrder = choice.value;
+  $('#sort-toggle').textContent = 'Sort · ' + choice.parentElement.textContent.trim();
+  $('#sort-sheet').close();
+  renderProducts();
+};
+let previousFilters = [];
 for (const selector of filterFields) $(selector).addEventListener('input', renderProducts);
-$('#filter-toggle').onclick = () => $('#filters').showModal();
-$('#filter-done').onclick = () => $('#filters').close();
+$('#filter-toggle').onclick = () => {
+  previousFilters = filterFields.map(selector => $(selector).type === 'checkbox' ? $(selector).checked : $(selector).value);
+  $('#filters').returnValue = '';
+  $('#filters').showModal();
+};
+$('#filter-done').onclick = () => $('#filters').close('apply');
+function discardFilters() {
+  filterFields.forEach((selector, index) => {
+    const field = $(selector);
+    field[field.type === 'checkbox' ? 'checked' : 'value'] = previousFilters[index];
+  });
+  renderProducts();
+}
+$('#filters').addEventListener('cancel', discardFilters);
+$('#filters form').addEventListener('submit', discardFilters);
 $('#clear-filters').onclick = () => {
   filterFields.forEach(selector => resetFilter($(selector)));
   renderProducts();
