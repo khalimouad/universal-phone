@@ -42,7 +42,7 @@ function art(product) {
   const images = { Displays: 'display', Batteries: 'battery', Charging: 'charging', Tools: 'tools' };
   wrapper.setAttribute('aria-hidden', 'true');
   if (!images[product.category]) {
-    wrapper.append(el('i', product.category === 'Accessories' ? '↯' : ''));
+    wrapper.append(el('i'));
     return wrapper;
   }
   const img = new Image();
@@ -118,13 +118,13 @@ function renderProductPage() {
 }
 
 function saveButton(product) {
-  const button = el('button', saved.includes(product.sku) ? '♥ Saved' : '♡ Save', 'save');
+  const button = el('button', saved.includes(product.sku) ? 'Saved' : 'Save', 'save');
   button.setAttribute('aria-pressed', String(saved.includes(product.sku)));
   button.setAttribute('aria-label', (saved.includes(product.sku) ? 'Remove ' : 'Save ') + product.name);
   button.onclick = () => {
     saved = saved.includes(product.sku) ? saved.filter(sku => sku !== product.sku) : [...saved, product.sku];
     try { localStorage.setItem('universal-saved', JSON.stringify(saved)); } catch {}
-    button.textContent = saved.includes(product.sku) ? '♥ Saved' : '♡ Save';
+    button.textContent = saved.includes(product.sku) ? 'Saved' : 'Save';
     button.setAttribute('aria-pressed', String(saved.includes(product.sku)));
     button.setAttribute('aria-label', (saved.includes(product.sku) ? 'Remove ' : 'Save ') + product.name);
     if (!detail.open && !button.closest('#product-page')) renderProducts();

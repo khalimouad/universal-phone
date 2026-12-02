@@ -142,3 +142,10 @@ footer{background:#1c2026;color:#fff;border:0;margin-top:80px}
 .demo-receipt{background:#e4f4e9;color:#204e32;border-radius:14px;padding:15px}
 .product .part-art{background:linear-gradient(155deg,#f8faff,#eaf0f8)}
 @media(max-width:630px){.mast .logo img{width:min(155px,100%)}.hero{border-radius:25px}}
+
+.ui-icon{display:inline-block;width:1.15em;height:1.15em;flex:none;vertical-align:middle}
+.action-icon .ui-icon,.menu-toggle .ui-icon{width:22px;height:22px}
+.drawer-icon .ui-icon,.tile-icon .ui-icon{width:21px;height:21px}
+.drawer-links b .ui-icon,.drawer-actions b .ui-icon{width:15px;height:15px}
+#search>span .ui-icon{width:21px;height:21px}
+.part-art.Accessories i::after{content:'';width:23px;height:29px;background:#fff;clip-path:polygon(57% 0,12% 57%,45% 57%,34% 100%,88% 38%,55% 38%)}
