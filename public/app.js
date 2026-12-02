@@ -172,7 +172,23 @@ function card(product) {
   return article;
 }
 
+const filterFields = ['#brand', '#category', '#price-min', '#price-max', '#stock-only'];
+const productNames = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+
+function resetFilter(field) {
+  if (field.type === 'checkbox') field.checked = false;
+  else field.value = '';
+}
+
 function renderProducts() {
+  const minimum = $('#price-min');
+  const maximum = $('#price-max');
+  const invalidRange = !minimum.validity.valid || !maximum.validity.valid ||
+    (minimum.value !== '' && maximum.value !== '' && minimum.valueAsNumber > maximum.valueAsNumber);
+  $('#price-error').hidden = !invalidRange;
+  $('#filter-done').disabled = invalidRange;
+  const low = minimum.value === '' || invalidRange ? 0 : Math.round(minimum.valueAsNumber * 100);
+  const high = maximum.value === '' || invalidRange ? Infinity : Math.round(maximum.valueAsNumber * 100);
   const query = search.value.trim().toLowerCase();
   const matches = products.filter((p) => {
     if (route === 'tags' && segment === 'in-stock' && !p.stock) return false;
@@ -180,12 +196,34 @@ function renderProducts() {
     if ($('#brand').value && p.brand !== $('#brand').value) return false;
     if ($('#category').value && p.category !== $('#category').value) return false;
     if ($('#stock-only').checked && !p.stock) return false;
+    if (p.price_cents < low || p.price_cents > high) return false;
     if (filter === 'Parts' && !['Displays', 'Batteries', 'Charging'].includes(p.category)) return false;
     if (filter !== 'All' && filter !== 'Parts' && p.brand !== filter && p.category !== filter) return false;
     return query.split(/\s+/).every((word) => [p.name, p.sku, p.brand, p.model, p.category].join(' ').toLowerCase().includes(word));
   });
   const order = $('#sort').value;
-  if (order !== 'featured') matches.sort((a, b) => (a.price_cents - b.price_cents) * (order === 'low' ? 1 : -1));
+  if (order === 'low' || order === 'high') matches.sort((a, b) => (a.price_cents - b.price_cents) * (order === 'low' ? 1 : -1));
+  if (order === 'az' || order === 'za') matches.sort((a, b) => productNames.compare(a.name, b.name) * (order === 'az' ? 1 : -1));
+  const chips = [
+    ['#brand', $('#brand').value], ['#category', $('#category').value],
+    ['#price-min', low > 0 ? 'From ' + price(low) : ''],
+    ['#price-max', Number.isFinite(high) ? 'Up to ' + price(high) : ''],
+    ['#stock-only', $('#stock-only').checked ? 'In stock' : '']
+  ].filter(([, label]) => label);
+  $('#filter-count').textContent = chips.length;
+  $('#filter-count').hidden = !chips.length;
+  $('#active-filters').hidden = !chips.length;
+  $('#active-filters').replaceChildren(...chips.map(([selector, label]) => {
+    const button = el('button', label + ' ×');
+    button.setAttribute('aria-label', 'Remove filter: ' + label);
+    button.onclick = () => {
+      resetFilter($(selector));
+      renderProducts();
+      $('#filter-toggle').focus();
+    };
+    return button;
+  }));
+  $('#filter-done').textContent = 'Show ' + matches.length + (matches.length === 1 ? ' product' : ' products');
   $('#catalog-heading').textContent = query ? 'Search results' : filter === 'All' ? 'Featured products' : filter === 'Parts' ? 'Phone parts' : filter;
   const count = matches.length ? matches.length + (matches.length === 1 ? ' product' : ' products') : 'No products found. Try another search or category.';
   $('#results').textContent = catalogStatus ? count + ' · ' + catalogStatus : count;
@@ -287,8 +325,13 @@ $('#search').onsubmit = (event) => {
   $('#catalog').scrollIntoView();
 };
 $('#sort').onchange = renderProducts;
-for (const selector of ['#brand', '#category', '#stock-only']) $(selector).onchange = renderProducts;
-$('#clear-filters').onclick = () => useFilter('All');
+for (const selector of filterFields) $(selector).addEventListener('input', renderProducts);
+$('#filter-toggle').onclick = () => $('#filters').showModal();
+$('#filter-done').onclick = () => $('#filters').close();
+$('#clear-filters').onclick = () => {
+  filterFields.forEach(selector => resetFilter($(selector)));
+  renderProducts();
+};
 $('#saved-toggle').onclick = () => { renderSaved(); $('#saved').showModal(); };
 $('#cart-toggle').onclick = () => cartDialog.showModal();
 $('#locale-toggle').onclick = () => $('#locale-dialog').showModal();
