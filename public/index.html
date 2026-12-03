@@ -6,6 +6,7 @@
 <meta name="description" content="Shop wholesale smartphones, mobile accessories, and replacement phone parts.">
 <title>Universal Mobile — Wholesale Phones, Accessories &amp; Parts</title>
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/wholesale.css">
 <script type="module" src="/app.js"></script>
 </head>
 <body>
@@ -13,6 +14,7 @@
 <header class="wrap mast">
 <a class="logo" href="/" aria-label="Universal Mobile home"><img src="/images/logo-color.png" alt="Universal Mobile"></a>
 <form id="search" role="search" autocomplete="off"><span aria-hidden="true"><svg class="ui-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 21l-5-5 M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"/></svg></span><input aria-label="Search catalog" placeholder="Search by product, model, or SKU…" type="search"><button>Search</button><section id="search-preview" aria-label="Catalog suggestions" hidden><div class="search-top"><strong id="search-label">Suggested searches</strong><button type="button" id="search-dismiss" aria-label="Close suggestions">×</button></div><div id="suggestions"></div></section></form>
+<button id="account-toggle" class="account-toggle" type="button" aria-haspopup="dialog"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span>Account</span></button>
 <button id="saved-toggle" class="cart-button"><span class="action-icon" aria-hidden="true"><svg class="ui-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 8.6c0 4-8.8 10-8.8 10s-8.8-6-8.8-10a4.6 4.6 0 0 1 8.8-1.8 4.6 4.6 0 0 1 8.8 1.8Z"/></svg></span><span class="action-label">Saved</span> <span id="saved-count">0</span></button>
 <button id="cart-toggle" class="cart-button"><span class="action-icon" aria-hidden="true"><svg class="ui-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4h2l2.2 11h11.5L21 7H6M9 20h.01M18 20h.01"/></svg></span><span class="action-label">Cart</span> <span id="cart-count">0</span></button>
 <button id="menu-toggle" class="menu-toggle" aria-label="Open categories" aria-expanded="false" aria-controls="menu-drawer"><span aria-hidden="true"><svg class="ui-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span></button>
@@ -42,7 +44,12 @@
 </dialog>
 <main class="wrap"><div id="product-page" hidden></div><div id="collection" hidden></div><div id="shopping-page" hidden></div>
 <section class="hero">
-<div class="hero-copy"><div class="eyebrow"><span></span> UNIVERSAL MOBILE WHOLESALE</div><h1>Devices. Parts.<br><em>Possibilities.</em></h1><p>Phones, accessories and parts for the work you do every day.</p><button class="primary" data-filter="All">Shop all products <span>→</span></button></div>
+<div class="hero-copy">
+  <div class="eyebrow">Universal Mobile Wholesale</div>
+  <h1>Stock up for <em>your business.</em></h1>
+  <p>Shop phones, accessories, and repair parts for your store or repair bench.</p>
+  <div class="hero-actions"><a class="primary" href="/shop">Browse catalog</a><button type="button" class="hero-secondary" id="hero-bulk">Quick order by SKU</button></div>
+</div>
 </section>
 <section class="devices" aria-labelledby="device-heading">
 <div class="section-head"><div><h2 id="device-heading">Shop by category</h2></div><button class="text-button" data-filter="All">Browse all products →</button></div>
@@ -73,5 +80,36 @@
 <dialog id="bulk-order" aria-labelledby="bulk-title"><div class="dialog-head"><h2 id="bulk-title">Quick order by SKU</h2><form method="dialog"><button aria-label="Close quick order">×</button></form></div>
 <form id="bulk-form"><label for="bulk-lines">Enter one SKU and quantity per line.</label><textarea id="bulk-lines" rows="5" required placeholder="UM-IP15-128, 5"></textarea><p id="bulk-message" role="status"></p><button class="primary">Add items to cart</button></form></dialog>
 <dialog id="cart"><div class="dialog-head"><h2>Your cart</h2><form method="dialog"><button aria-label="Close cart">×</button></form></div><div id="cart-content"></div><a class="product-link" href="/cart">Open cart page →</a></dialog>
+<dialog id="account-dialog" aria-labelledby="account-title">
+  <div class="dialog-head"><h2 id="account-title">Customer account</h2><form method="dialog"><button aria-label="Close customer account">×</button></form></div>
+  <p id="account-status" role="status"></p>
+  <form id="account-form" class="wholesale-form" hidden>
+    <label id="business-field" hidden>Business name<input name="business" autocomplete="organization" maxlength="120"></label>
+    <label id="email-field">Email<input name="email" type="email" autocomplete="email" required></label>
+    <label id="password-field">Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <button id="account-submit" class="primary">Sign in</button>
+    <div id="account-links">
+      <button type="button" class="text-button" id="account-switch">Create an account</button>
+      <button type="button" class="text-button" id="account-reset">Forgot password?</button>
+    </div>
+  </form>
+  <section id="account-profile" hidden>
+    <p id="account-email"></p>
+    <h3>Quote requests</h3>
+    <p id="quote-history-status" role="status"></p>
+    <ul id="quote-history"></ul>
+    <button id="account-signout" type="button" class="text-button">Sign out</button>
+  </section>
+</dialog>
+<dialog id="quote-dialog" aria-labelledby="quote-title">
+  <div class="dialog-head"><h2 id="quote-title">Request a quote</h2><form method="dialog"><button aria-label="Close quote request">×</button></form></div>
+  <p id="quote-summary"></p>
+  <form id="quote-form" class="wholesale-form">
+    <label>Business name<input name="business" autocomplete="organization" maxlength="120" required></label>
+    <label>Notes <span>(optional)</span><textarea name="notes" rows="4" maxlength="1000" placeholder="Delivery destination or requested timing"></textarea></label>
+    <p id="quote-status" role="status"></p>
+    <button class="primary">Send quote request</button>
+  </form>
+</dialog>
 </body>
 </html>

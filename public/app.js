@@ -1,4 +1,5 @@
 import { sample, database } from './catalog.js';
+import { openQuote } from './account.js';
 
 const $ = (selector) => document.querySelector(selector);
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
@@ -13,7 +14,6 @@ const detail = $('#detail');
 const cartDialog = $('#cart');
 let products = sample;
 let filter = collectionValue || 'All';
-let demoReceipt = '';
 let saved = [];
 try {
   const stored = JSON.parse(localStorage.getItem('universal-saved'));
@@ -328,21 +328,18 @@ function renderCart() {
   for (const input of document.querySelectorAll('.item-actions input')) input.oninput();
   const cartContent = route === 'cart' ? $('#shopping-page .shopping-content') : $('#cart-content');
   if (!cartContent) return;
-  cartContent.replaceChildren(...lines, ...(savings ? [el('p', 'Volume savings ' + price(savings), 'volume-savings')] : []), el('p', count ? 'Subtotal ' + price(total) : 'Your cart is empty.'), ...(count ? [el('p', 'Sample prices. No payment will be collected.')] : []));
-  if (route === 'cart' && demoReceipt) cartContent.prepend(el('p', demoReceipt, 'demo-receipt'));
+  cartContent.replaceChildren(...lines, ...(savings ? [el('p', 'Volume savings ' + price(savings), 'volume-savings')] : []), el('p', count ? 'Estimated subtotal ' + price(total) : 'Your cart is empty.'));
   if (route === 'cart' && count) {
-    const checkout = el('button', 'Place demo order', 'primary');
-    checkout.onclick = () => {
-      demoReceipt = 'Demo order placed for ' + count + ' items · ' + price(total);
-      for (const product of products) delete cart[product.sku];
-      try { localStorage.setItem('bench-cart', JSON.stringify(cart)); } catch {}
-      renderCart();
-      cartContent.querySelector('.demo-receipt').focus();
+    const quote = el('button', 'Request a quote', 'primary');
+    quote.onclick = () => {
+      const items = products.flatMap(product => {
+        const quantity = Math.min(product.stock, cart[product.sku] ?? 0);
+        return quantity > 0 ? [{ sku: product.sku, quantity }] : [];
+      });
+      openQuote(items, count);
     };
-    cartContent.append(checkout);
+    cartContent.append(el('p', 'Final pricing and availability are confirmed in your quote.'), quote);
   }
-  const receipt = cartContent.querySelector('.demo-receipt');
-  if (receipt) { receipt.tabIndex = -1; receipt.setAttribute('role', 'status'); }
 }
 
 function useFilter(next) {
@@ -566,3 +563,5 @@ renderProductPage();
 const initialParams = new URLSearchParams(location.search);
 if (initialParams.has('category')) applyLegacyFilter(initialParams.get('category'));
 if (initialParams.has('q')) { search.value = initialParams.get('q'); renderProducts(); }
+
+$('#hero-bulk').onclick = () => $('#bulk-open').click();
