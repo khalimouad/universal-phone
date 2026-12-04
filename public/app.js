@@ -37,16 +37,25 @@ function el(tag, value, className) {
   return element;
 }
 
+const devicePhotos = {
+  'UM-IP15-128': 'iphone-15',
+  'UM-S24-128': 'galaxy-s24',
+  'UM-PX8-128': 'pixel-8'
+};
+
 function art(product) {
   const wrapper = el('div', '', 'part-art ' + product.category);
   const images = { Displays: 'display', Batteries: 'battery', Charging: 'charging', Tools: 'tools' };
+  const photo = devicePhotos[product.sku];
+  const image = photo ?? images[product.category];
   wrapper.setAttribute('aria-hidden', 'true');
-  if (!images[product.category]) {
+  if (!image) {
     wrapper.append(el('i'));
     return wrapper;
   }
   const img = new Image();
-  img.src = '/images/' + images[product.category] + '.webp';
+  img.src = '/images/' + image + '.webp';
+  if (photo) img.className = 'device-photo';
   img.alt = '';
   img.loading = 'lazy';
   img.addEventListener('error', () => {
@@ -564,4 +573,14 @@ const initialParams = new URLSearchParams(location.search);
 if (initialParams.has('category')) applyLegacyFilter(initialParams.get('category'));
 if (initialParams.has('q')) { search.value = initialParams.get('q'); renderProducts(); }
 
+const heroControls = [...document.querySelectorAll('.hero-controls button')];
+for (const button of heroControls) {
+  button.onclick = () => {
+    for (const control of heroControls) {
+      const selected = control === button;
+      control.setAttribute('aria-pressed', String(selected));
+      document.getElementById(control.getAttribute('aria-controls')).hidden = !selected;
+    }
+  };
+}
 $('#hero-bulk').onclick = () => $('#bulk-open').click();
