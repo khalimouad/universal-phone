@@ -76,10 +76,23 @@
 </main>
 <footer><div class="wrap foot"><div class="footer-intro"><a class="logo" href="/"><img src="/images/logo-white.png" alt="Universal Mobile"></a><p>Wholesale phones, accessories &amp; parts.</p><button class="footer-locale" type="button"><svg class="ui-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20Z"/></svg> &nbsp; English · USD ($) &nbsp; ↗</button></div><details><summary>Shop</summary><button data-filter="Phones">Phones</button><button data-filter="Accessories">Accessories</button><button data-filter="Parts">Phone parts</button></details><details><summary>Explore</summary><button data-filter="Apple">Apple</button><button data-filter="Samsung">Samsung</button><button data-filter="Google">Google</button></details><p class="footer-note">Sample storefront · Prices and availability are examples.</p></div></footer>
 <dialog id="saved"><div class="dialog-head"><h2>Saved products</h2><form method="dialog"><button aria-label="Close saved products">×</button></form></div><div id="saved-content"></div><a class="product-link" href="/wishlist">Open wishlist →</a></dialog>
-<dialog id="detail"><div class="dialog-head"><h2>Product details</h2><form method="dialog"><button aria-label="Close details">×</button></form></div><div id="detail-content"></div></dialog>
+<dialog id="detail" class="side-panel" aria-labelledby="detail-title">
+  <header class="side-panel-header">
+    <h2 id="detail-title">Quick view</h2>
+    <form method="dialog"><button class="side-panel-close" aria-label="Close details" autofocus>×</button></form>
+  </header>
+  <div id="detail-content" class="side-panel-body"></div>
+</dialog>
 <dialog id="bulk-order" aria-labelledby="bulk-title"><div class="dialog-head"><h2 id="bulk-title">Quick order by SKU</h2><form method="dialog"><button aria-label="Close quick order">×</button></form></div>
 <form id="bulk-form"><label for="bulk-lines">Enter one SKU and quantity per line.</label><textarea id="bulk-lines" rows="5" required placeholder="UM-IP15-128, 5"></textarea><p id="bulk-message" role="status"></p><button class="primary">Add items to cart</button></form></dialog>
-<dialog id="cart"><div class="dialog-head"><h2>Your cart</h2><form method="dialog"><button aria-label="Close cart">×</button></form></div><div id="cart-content"></div><a class="product-link" href="/cart">Open cart page →</a></dialog>
+<dialog id="cart" class="side-panel" aria-labelledby="cart-title">
+  <header class="side-panel-header">
+    <h2 id="cart-title">Your cart</h2>
+    <form method="dialog"><button class="side-panel-close" aria-label="Close cart" autofocus>×</button></form>
+  </header>
+  <div id="cart-content" class="side-panel-body"></div>
+  <div class="side-panel-footer"><a class="primary" href="/cart">Open cart page</a></div>
+</dialog>
 <dialog id="account-dialog" aria-labelledby="account-title">
   <div class="dialog-head"><h2 id="account-title">Customer account</h2><form method="dialog"><button aria-label="Close customer account">×</button></form></div>
   <p id="account-status" role="status"></p>

@@ -151,7 +151,7 @@ function productDetails(product) {
 }
 
 function showDetail(product) {
-  $('#detail-content').replaceChildren(productDetails(product), productLink(product, 'Open product page →'));
+  $('#detail-content').replaceChildren(productDetails(product), productLink(product, 'Open product page'));
   detail.showModal();
 }
 
