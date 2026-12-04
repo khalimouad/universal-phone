@@ -45,6 +45,16 @@
 .tiles button, .product { box-shadow: 0 2px 8px #18385f0a; }
 .tiles button:hover, .product:hover { border-color: #a9c5e5; }
 .product .part-art { background: linear-gradient(145deg, #f5f8fd, #e6eef8); }
+
+/* Extend the native product link over the card while keeping its controls clickable. */
+.products .product { position: relative; isolation: isolate; }
+.products .product > h3 > .product-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.products .product button { position: relative; z-index: 2; }
 #account-dialog, #quote-dialog { width: min(530px, calc(100% - 24px)); padding: clamp(17px, 4vw, 30px); border-radius: 22px; }
 #account-dialog h2, #quote-dialog h2 { font-size: 1.8rem; }
 .wholesale-form { display: grid; gap: 14px; }
