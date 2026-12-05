@@ -55,7 +55,10 @@ function art(product) {
   }
   const img = new Image();
   img.src = '/images/' + image + '.webp';
-  if (photo) img.className = 'device-photo';
+  if (photo) {
+    wrapper.classList.add('device-art');
+    img.className = 'device-photo device-photo--' + photo;
+  }
   img.alt = '';
   img.loading = 'lazy';
   img.addEventListener('error', () => {

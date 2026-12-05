@@ -198,7 +198,7 @@ dialog.side-panel::backdrop { background: #132b455e; }
   display: block;
   padding: 0;
   min-height: 0;
-  background: #e6eef8;
+  background: radial-gradient(ellipse at 75% 48%, #d9e8fd, transparent 52%), #e6eef8;
   text-align: start;
 }
 .hero.hero-carousel::before { content: none; }
@@ -221,11 +221,12 @@ dialog.side-panel::backdrop { background: #132b455e; }
 .hero-photo {
   display: block;
   position: absolute;
-  inset: 0 0 0 auto;
-  width: 49%;
+  inset: 0 1% 0 auto;
+  width: 48%;
   height: 100%;
-  object-fit: cover;
-  object-position: center;
+  padding: 10px;
+  object-fit: contain;
+  pointer-events: none;
 }
 .hero-controls {
   display: grid;
@@ -260,12 +261,38 @@ dialog.side-panel::backdrop { background: #132b455e; }
   .hero-slide { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .hero-slide .hero-copy { min-height: 245px; display: flex; flex-direction: column; align-items: start; }
   .hero-slide h2 { font-size: 2.35rem; margin: 14px 0; }
-  .hero-photo { position: static; width: 100%; height: clamp(155px, 46vw, 290px); }
+  .hero-photo { position: static; width: 100%; height: clamp(184px, 54vw, 290px); padding: 0; }
   .hero-controls button { font-size: .875rem; }
 }
 
-.part-art > .device-photo { object-fit: contain; padding: 10px; }
-.cart-line .part-art > .device-photo { padding: 3px; }
+.part-art.device-art {
+  position: relative;
+  background: radial-gradient(ellipse at 50% 42%, #fff 8%, #edf3ff 65%, #dfeafb);
+}
+.part-art > .device-photo {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 94%;
+  max-height: 94%;
+}
 .footer-note a, .photo-credits a { text-decoration: underline; }
 .photo-credits { padding-block: 36px; }
 .photo-credits li { margin-block: 10px; }
+
+.device-photo--iphone-15 {
+  clip-path: polygon(14.33% 13.55%, 14.61% 10.97%, 16.62% 8.55%, 20.34% 6.61%, 24.93% 5.48%, 30.37% 5.16%, 65.90% 7.26%, 72.21% 7.90%, 77.08% 9.35%, 80.80% 11.94%, 82.81% 14.84%, 83.67% 17.42%, 88.54% 79.84%, 87.97% 82.42%, 85.67% 84.84%, 81.95% 86.77%, 76.50% 87.90%, 32.38% 90.65%, 28.08% 90.65%, 24.36% 90.00%, 20.92% 88.39%, 18.62% 86.29%, 17.77% 84.35%, 15.19% 38.06%, 14.61% 23.55%);
+}
+
+.device-photo--galaxy-s24 {
+  clip-path: polygon(38.06% 27.74%, 39.14% 26.13%, 40.43% 25.48%, 42.37% 25.32%, 44.52% 25.81%, 62.80% 31.94%, 65.59% 33.39%, 66.88% 34.68%, 67.53% 36.45%, 67.10% 38.39%, 53.12% 69.84%, 52.26% 70.97%, 50.97% 71.61%, 49.46% 71.45%, 36.99% 64.03%, 35.48% 62.74%, 34.84% 61.61%, 34.84% 59.84%);
+  transform: scale(1.72);
+}
+
+.device-photo--pixel-8 {
+  clip-path: polygon(13.87% 24.94%, 14.35% 22.76%, 15.97% 20.58%, 34.68% 4.36%, 36.13% 3.39%, 38.06% 3.63%, 40.00% 5.08%, 83.71% 55.69%, 85.32% 58.11%, 85.97% 61.02%, 85.48% 64.89%, 84.03% 67.31%, 64.52% 89.83%, 62.74% 91.28%, 60.65% 92.01%, 58.87% 91.28%, 57.26% 89.59%, 15.32% 30.02%, 14.35% 28.33%);
+  transform: scale(1.1);
+}
